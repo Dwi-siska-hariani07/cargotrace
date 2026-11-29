@@ -20,3 +20,5 @@ yarn-error.log
 /run-local.bat
 *.docx
 *.doc
+*.pdf
+generate_report.py
