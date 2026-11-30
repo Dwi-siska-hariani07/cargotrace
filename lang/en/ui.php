@@ -13,6 +13,7 @@ return [
         'locations' => 'Ports & Hubs',
         'users' => 'Users',
         'audit_logs' => 'Audit Logs',
+        'more' => 'More',
         'notifications' => 'Notifications',
         'public_track' => 'Public Track',
         'notification_center' => 'Notification Center',

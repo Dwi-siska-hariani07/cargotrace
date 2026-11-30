@@ -73,6 +73,9 @@
 
     <!-- Phosphor Icons -->
     <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+    <!-- Alpine.js (Lightweight UI Interactions & Dropdown) -->
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.8/dist/cdn.min.js"></script>
 </head>
 <body class="min-h-screen flex flex-col font-sans text-slate-800 antialiased bg-[#e8f1f0] overflow-x-hidden" style="background: linear-gradient(135deg, #e6f0ef 0%, #ecf4f3 50%, #f4f7f6 100%);">
     <!-- Navbar: Oceanic Teal & Nautical Gold Theme -->
@@ -95,7 +98,7 @@
                     </a>
 
                     @auth
-                    <div class="hidden lg:flex items-center gap-1 xl:gap-1.5 shrink-0">
+                    <div class="hidden lg:flex items-center gap-1 xl:gap-2 shrink-0">
                         <a href="{{ route('dashboard') }}" class="px-2.5 py-1.5 xl:px-3 xl:py-2 rounded-xl text-xs xl:text-sm font-semibold whitespace-nowrap shrink-0 transition {{ request()->routeIs('dashboard') ? 'bg-ocean-900 text-gold-400 border border-ocean-700/60 shadow-sm' : 'text-ocean-100/80 hover:bg-ocean-900/60 hover:text-white' }}">
                             {{ __('ui.nav.dashboard') }}
                         </a>
@@ -106,15 +109,39 @@
                         <a href="{{ route('carriers.index') }}" class="px-2.5 py-1.5 xl:px-3 xl:py-2 rounded-xl text-xs xl:text-sm font-semibold whitespace-nowrap shrink-0 transition {{ request()->routeIs('carriers.*') ? 'bg-ocean-900 text-gold-400 border border-ocean-700/60 shadow-sm' : 'text-ocean-100/80 hover:bg-ocean-900/60 hover:text-white' }}">
                             {{ __('ui.nav.carriers') }}
                         </a>
-                        <a href="{{ route('locations.index') }}" class="px-2.5 py-1.5 xl:px-3 xl:py-2 rounded-xl text-xs xl:text-sm font-semibold whitespace-nowrap shrink-0 transition {{ request()->routeIs('locations.*') ? 'bg-ocean-900 text-gold-400 border border-ocean-700/60 shadow-sm' : 'text-ocean-100/80 hover:bg-ocean-900/60 hover:text-white' }}">
-                            {{ __('ui.nav.locations') }}
-                        </a>
-                        <a href="{{ route('users.index') }}" class="px-2.5 py-1.5 xl:px-3 xl:py-2 rounded-xl text-xs xl:text-sm font-semibold whitespace-nowrap shrink-0 transition {{ request()->routeIs('users.*') ? 'bg-ocean-900 text-gold-400 border border-ocean-700/60 shadow-sm' : 'text-ocean-100/80 hover:bg-ocean-900/60 hover:text-white' }}">
-                            {{ __('ui.nav.users') }}
-                        </a>
-                        <a href="{{ route('audit_logs.index') }}" class="px-2.5 py-1.5 xl:px-3 xl:py-2 rounded-xl text-xs xl:text-sm font-semibold whitespace-nowrap shrink-0 transition {{ request()->routeIs('audit_logs.*') ? 'bg-ocean-900 text-gold-400 border border-ocean-700/60 shadow-sm' : 'text-ocean-100/80 hover:bg-ocean-900/60 hover:text-white' }}">
-                            {{ __('ui.nav.audit_logs') }}
-                        </a>
+
+                        <!-- Dropdown Menu: Lainnya / More -->
+                        <div class="relative" x-data="{ open: false }" @click.outside="open = false" @close.stop="open = false" @keydown.escape.window="open = false">
+                            <button @click="open = !open" type="button" class="px-2.5 py-1.5 xl:px-3 xl:py-2 rounded-xl text-xs xl:text-sm font-semibold whitespace-nowrap shrink-0 transition flex items-center gap-1.5 cursor-pointer {{ request()->routeIs('locations.*', 'users.*', 'audit_logs.*') ? 'bg-ocean-900 text-gold-400 border border-ocean-700/60 shadow-sm' : 'text-ocean-100/80 hover:bg-ocean-900/60 hover:text-white' }}" aria-haspopup="true" :aria-expanded="open">
+                                <span>{{ __('ui.nav.more') }}</span>
+                                <i class="ph ph-caret-down text-xs transition-transform duration-200" :class="{ 'rotate-180': open }"></i>
+                            </button>
+
+                            <div x-show="open"
+                                 x-transition:enter="transition ease-out duration-150"
+                                 x-transition:enter-start="transform opacity-0 scale-95 -translate-y-1"
+                                 x-transition:enter-end="transform opacity-100 scale-100 translate-y-0"
+                                 x-transition:leave="transition ease-in duration-100"
+                                 x-transition:leave-start="transform opacity-100 scale-100 translate-y-0"
+                                 x-transition:leave-end="transform opacity-0 scale-95 -translate-y-1"
+                                 class="absolute left-0 mt-2 w-56 rounded-2xl bg-[#042f2e] border border-ocean-700/80 shadow-2xl p-1.5 z-50 divide-y divide-ocean-800/60"
+                                 style="display: none;">
+                                <div class="py-1 space-y-0.5">
+                                    <a href="{{ route('locations.index') }}" class="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold transition {{ request()->routeIs('locations.*') ? 'bg-ocean-900 text-gold-400 border border-ocean-700/60 shadow-xs' : 'text-ocean-100/90 hover:bg-ocean-900/70 hover:text-white' }}">
+                                        <i class="ph ph-anchor text-base text-gold-400 shrink-0"></i>
+                                        <span class="truncate">{{ __('ui.nav.locations') }}</span>
+                                    </a>
+                                    <a href="{{ route('users.index') }}" class="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold transition {{ request()->routeIs('users.*') ? 'bg-ocean-900 text-gold-400 border border-ocean-700/60 shadow-xs' : 'text-ocean-100/90 hover:bg-ocean-900/70 hover:text-white' }}">
+                                        <i class="ph ph-users text-base text-gold-400 shrink-0"></i>
+                                        <span class="truncate">{{ __('ui.nav.users') }}</span>
+                                    </a>
+                                    <a href="{{ route('audit_logs.index') }}" class="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold transition {{ request()->routeIs('audit_logs.*') ? 'bg-ocean-900 text-gold-400 border border-ocean-700/60 shadow-xs' : 'text-ocean-100/90 hover:bg-ocean-900/70 hover:text-white' }}">
+                                        <i class="ph ph-shield-check text-base text-gold-400 shrink-0"></i>
+                                        <span class="truncate">{{ __('ui.nav.audit_logs') }}</span>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
                         @endif
                     </div>
                     @endauth

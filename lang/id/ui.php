@@ -13,6 +13,7 @@ return [
         'locations' => 'Pelabuhan & Hub',
         'users' => 'Pengguna',
         'audit_logs' => 'Audit Log',
+        'more' => 'Lainnya',
         'notifications' => 'Notifikasi',
         'public_track' => 'Lacak Publik',
         'notification_center' => 'Pusat Notifikasi',
