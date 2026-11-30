@@ -252,6 +252,26 @@ class DatabaseSeeder extends Seeder
             'longitude' => 139.6380,
         ]);
 
+        $locAceh = Location::create([
+            'code' => 'IDACE',
+            'name' => 'Hub Logistik & Pelabuhan Krueng Geukueh (Aceh)',
+            'type' => 'SEAPORT',
+            'city' => 'Aceh',
+            'country' => 'Indonesia',
+            'latitude' => 5.2356,
+            'longitude' => 97.0253,
+        ]);
+
+        $locMedan = Location::create([
+            'code' => 'IDMDN',
+            'name' => 'Port of Belawan / Hub Logistik Medan',
+            'type' => 'SEAPORT',
+            'city' => 'Medan',
+            'country' => 'Indonesia',
+            'latitude' => 3.7842,
+            'longitude' => 98.6833,
+        ]);
+
         // 4. Global Multimodal Shipments (9 Active & Historical Routes)
 
         // Shipment 1: Jakarta -> Rotterdam (Delayed by customs hold)
