@@ -85,6 +85,15 @@ class DatabaseSeeder extends Seeder
             'company' => 'PT Siska Kargo Aceh',
         ]);
 
+        $customerNisa = User::create([
+            'name' => 'Nisa',
+            'email' => 'nisa@agrilian.com',
+            'password' => Hash::make('password123'),
+            'role' => 'customer',
+            'phone' => '081234567891',
+            'company' => 'Agrilian CargoTrace',
+        ]);
+
         // 2. Global Shipping & Multimodal Carriers
         $maersk = Carrier::create([
             'code' => 'MAERSK',
