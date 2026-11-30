@@ -67,6 +67,15 @@ class DatabaseSeeder extends Seeder
             'company' => 'PT Nusantara Ekspor Mandiri',
         ]);
 
+        $customerPasai = User::create([
+            'name' => 'Dwi Siska Hariani',
+            'email' => 'pasai@samudera.com',
+            'password' => Hash::make('password123'),
+            'role' => 'customer',
+            'phone' => '081234567890',
+            'company' => 'PT Samudera Pasai Mandiri Aceh',
+        ]);
+
         // 2. Global Shipping & Multimodal Carriers
         $maersk = Carrier::create([
             'code' => 'MAERSK',
