@@ -290,6 +290,39 @@ class DatabaseSeeder extends Seeder
             'longitude' => 98.6833,
         ]);
 
+        // Lokasi Tambahan: Sumatra, Nusantara & Regional
+        $extraLocations = [
+            ['IDBTJ-AIR', 'Bandara Sultan Iskandar Muda Cargo (Banda Aceh)', 'AIRPORT', 'Banda Aceh', 'Indonesia', 5.5236, 95.4190],
+            ['IDLSW-HUB', 'Hub Kargo & Logistik Lhokseumawe (Aceh)', 'SEAPORT', 'Lhokseumawe', 'Indonesia', 5.1801, 97.1408],
+            ['IDKNO-AIR', 'Kualanamu Air Cargo Terminal (KNO)', 'AIRPORT', 'Medan / Deli Serdang', 'Indonesia', 3.6422, 98.8852],
+            ['IDBTH', 'Port of Batu Ampar (Batam)', 'SEAPORT', 'Batam', 'Indonesia', 1.1578, 103.9922],
+            ['IDPDG', 'Port of Teluk Bayur (Padang)', 'SEAPORT', 'Padang', 'Indonesia', -0.9986, 100.3725],
+            ['IDPLM', 'Port of Boom Baru (Palembang)', 'SEAPORT', 'Palembang', 'Indonesia', -2.9761, 104.7758],
+            ['IDPKU', 'Hub Logistik Darat Pekanbaru (Riau)', 'SEAPORT', 'Pekanbaru', 'Indonesia', 0.5071, 101.4478],
+            ['IDSRG', 'Port of Tanjung Emas (Semarang)', 'SEAPORT', 'Semarang', 'Indonesia', -6.9536, 110.4208],
+            ['IDDPS', 'Ngurah Rai Air Cargo Hub (Bali)', 'AIRPORT', 'Denpasar / Bali', 'Indonesia', -8.7482, 115.1672],
+            ['IDBPN', 'Port of Semayang (Balikpapan / IKN)', 'SEAPORT', 'Balikpapan', 'Indonesia', -1.2720, 116.8240],
+            ['IDUPG', 'Port of Soekarno-Hatta (Makassar)', 'SEAPORT', 'Makassar', 'Indonesia', -5.1189, 119.4089],
+            ['IDPNK', 'Port of Dwikora (Pontianak)', 'SEAPORT', 'Pontianak', 'Indonesia', -0.0263, 109.3425],
+            ['IDDJJ', 'Port of Jayapura (Papua)', 'SEAPORT', 'Jayapura', 'Indonesia', -2.5337, 140.7181],
+            ['IDAMQ', 'Port of Yos Sudarso (Ambon)', 'SEAPORT', 'Ambon', 'Indonesia', -3.6954, 128.1814],
+            ['MYPKG', 'Port Klang (Kuala Lumpur)', 'SEAPORT', 'Kuala Lumpur', 'Malaysia', 2.9999, 101.3928],
+            ['HKHKG', 'Port of Hong Kong & Air Cargo', 'SEAPORT', 'Hong Kong', 'Hong Kong', 22.3193, 114.1694],
+            ['KRPUS', 'Port of Busan', 'SEAPORT', 'Busan', 'South Korea', 35.1028, 129.0403],
+            ['DEHAM', 'Port of Hamburg', 'SEAPORT', 'Hamburg', 'Germany', 53.5453, 9.9670],
+        ];
+        foreach ($extraLocations as $el) {
+            Location::create([
+                'code' => $el[0],
+                'name' => $el[1],
+                'type' => $el[2],
+                'city' => $el[3],
+                'country' => $el[4],
+                'latitude' => $el[5],
+                'longitude' => $el[6],
+            ]);
+        }
+
         // 4. Global Multimodal Shipments (9 Active & Historical Routes)
 
         // Shipment 1: Jakarta -> Rotterdam (Delayed by customs hold)
