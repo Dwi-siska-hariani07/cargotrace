@@ -35,13 +35,10 @@ class ShipmentWebController extends Controller
         $mode = $request->get('mode', 'ALL');
         $search = trim((string) $request->get('q', ''));
 
-        $query = Shipment::with(['carrier', 'origin', 'destination'])
+        $searchableShipments = Shipment::with(['origin', 'destination', 'carrier'])
             ->select([
                 'id',
                 'shipment_number',
-                'carrier_id',
-                'origin_id',
-                'destination_id',
                 'transport_type',
                 'cargo_type',
                 'vessel_or_flight',
@@ -52,34 +49,6 @@ class ShipmentWebController extends Controller
                 'is_delayed',
                 'delay_hours',
                 'current_location_name',
-            ]);
-
-        if ($search !== '') {
-            $query->where(function ($q) use ($search) {
-                $q->where('shipment_number', 'like', "%{$search}%")
-                  ->orWhere('cargo_type', 'like', "%{$search}%")
-                  ->orWhere('vessel_or_flight', 'like', "%{$search}%")
-                  ->orWhere('container_or_awb', 'like', "%{$search}%");
-            });
-        }
-
-        if (in_array($mode, ['SEA', 'AIR', 'LAND'], true)) {
-            $query->where('transport_type', $mode);
-        } elseif ($mode === 'DELAYED') {
-            $query->where('is_delayed', true);
-        }
-
-        $featuredShipments = $query->orderBy('id')->take(9)->get();
-
-        $searchableShipments = Shipment::with(['origin', 'destination', 'carrier'])
-            ->select([
-                'id',
-                'shipment_number',
-                'transport_type',
-                'cargo_type',
-                'vessel_or_flight',
-                'current_status',
-                'is_delayed',
                 'origin_id',
                 'destination_id',
                 'carrier_id',
@@ -87,15 +56,33 @@ class ShipmentWebController extends Controller
             ->latest('id')
             ->get();
 
-        $networkStats = [
-            'totalShipments' => Shipment::count(),
-            'activeTransit' => Shipment::where('current_status', 'IN_TRANSIT')->count(),
-            'portsCount' => Location::count(),
-            'carriersCount' => Carrier::where('is_active', true)->count(),
-        ];
+        $filtered = $searchableShipments;
+        if ($search !== '') {
+            $filtered = $filtered->filter(function ($s) use ($search) {
+                return mb_stripos((string) $s->shipment_number, $search) !== false
+                    || mb_stripos((string) $s->cargo_type, $search) !== false
+                    || mb_stripos((string) $s->vessel_or_flight, $search) !== false
+                    || mb_stripos((string) $s->container_or_awb, $search) !== false;
+            });
+        }
+
+        if (in_array($mode, ['SEA', 'AIR', 'LAND'], true)) {
+            $filtered = $filtered->where('transport_type', $mode);
+        } elseif ($mode === 'DELAYED') {
+            $filtered = $filtered->where('is_delayed', true);
+        }
+
+        $featuredShipments = $filtered->sortBy('id')->take(9)->values();
 
         $quoteLocations = Location::orderBy('country')->orderBy('city')->get();
-        $globalPorts = Location::orderBy('id')->take(9)->get();
+        $globalPorts = $quoteLocations->sortBy('id')->take(9)->values();
+
+        $networkStats = [
+            'totalShipments' => $searchableShipments->count(),
+            'activeTransit' => $searchableShipments->where('current_status', 'IN_TRANSIT')->count(),
+            'portsCount' => $quoteLocations->count(),
+            'carriersCount' => Carrier::where('is_active', true)->count(),
+        ];
 
         return view('public.home', compact(
             'featuredShipments',
@@ -352,14 +339,17 @@ class ShipmentWebController extends Controller
             abort(403, 'Unauthorized access to this shipment.');
         }
 
-        // Live Weather at current coordinates and ports
-        $weather = null;
-        if ($shipment->current_latitude && $shipment->current_longitude) {
-            $weather = $this->weatherService->getWeather($shipment->current_latitude, $shipment->current_longitude);
-        }
-
-        $originWeather = $this->weatherService->getWeather($shipment->origin->latitude, $shipment->origin->longitude);
-        $destWeather = $this->weatherService->getWeather($shipment->destination->latitude, $shipment->destination->longitude);
+        // Live Weather at current coordinates and ports (parallel batch)
+        $weatherBatch = $this->weatherService->getWeatherBatch([
+            'current' => ($shipment->current_latitude && $shipment->current_longitude)
+                ? [$shipment->current_latitude, $shipment->current_longitude]
+                : null,
+            'origin' => [$shipment->origin->latitude, $shipment->origin->longitude],
+            'dest' => [$shipment->destination->latitude, $shipment->destination->longitude],
+        ]);
+        $weather = $weatherBatch['current'];
+        $originWeather = $weatherBatch['origin'];
+        $destWeather = $weatherBatch['dest'];
 
         $allLocations = Location::all();
 
@@ -374,13 +364,16 @@ class ShipmentWebController extends Controller
         }
         $shipment = $resolved;
 
-        $weather = null;
-        if ($shipment->current_latitude && $shipment->current_longitude) {
-            $weather = $this->weatherService->getWeather($shipment->current_latitude, $shipment->current_longitude);
-        }
-
-        $originWeather = $this->weatherService->getWeather($shipment->origin->latitude, $shipment->origin->longitude);
-        $destWeather = $this->weatherService->getWeather($shipment->destination->latitude, $shipment->destination->longitude);
+        $weatherBatch = $this->weatherService->getWeatherBatch([
+            'current' => ($shipment->current_latitude && $shipment->current_longitude)
+                ? [$shipment->current_latitude, $shipment->current_longitude]
+                : null,
+            'origin' => [$shipment->origin->latitude, $shipment->origin->longitude],
+            'dest' => [$shipment->destination->latitude, $shipment->destination->longitude],
+        ]);
+        $weather = $weatherBatch['current'];
+        $originWeather = $weatherBatch['origin'];
+        $destWeather = $weatherBatch['dest'];
 
         return view('public.track', compact('shipment', 'weather', 'originWeather', 'destWeather'));
     }
