@@ -14,12 +14,21 @@ foreach ($dirs as $dir) {
     }
 }
 
-// Copy pre-seeded SQLite database to writable /tmp
-$tmpDb = '/tmp/database.sqlite';
-$sourceDb = __DIR__ . '/../database/database.sqlite';
+// Keep the SQLite demo available until a database connection is configured.
+$connection = $_SERVER['DB_CONNECTION'] ?? $_ENV['DB_CONNECTION'] ?? getenv('DB_CONNECTION');
+if ($connection === false || $connection === '' || $connection === 'sqlite') {
+    $_SERVER['DB_CONNECTION'] = 'sqlite';
+    $database = $_SERVER['DB_DATABASE'] ?? $_ENV['DB_DATABASE'] ?? getenv('DB_DATABASE');
 
-if (!file_exists($tmpDb) && file_exists($sourceDb)) {
-    copy($sourceDb, $tmpDb);
+    if ($database === false || $database === '') {
+        $database = '/tmp/database.sqlite';
+    }
+    $_SERVER['DB_DATABASE'] = $database;
+
+    $demoSource = __DIR__ . '/../database/database.sqlite';
+    if ($database === '/tmp/database.sqlite' && !file_exists($database) && is_file($demoSource)) {
+        copy($demoSource, $database);
+    }
 }
 
 // Forward Vercel requests to Laravel's public entrypoint
